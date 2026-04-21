@@ -77,21 +77,25 @@ cmp.setup.filetype('tex', {
 
 local vie = '1033' -- US keyoard, US
 local eng = '2057' -- US keyboard, UK
-local current_kb = eng -- Start at eng
 local function switch_im(kb)
-	vim.fn.jobstart({'im-select.exe', kb}, {
-		on_exit = function()
-			current_kb = kb
-		end
-	})
+	vim.system({'im-select.exe', kb}, on_exit)
 end
 
 vim.api.nvim_create_autocmd('UIEnter', { callback = function() switch_im(eng) end })
-vim.api.nvim_create_autocmd('UILeave', { callback = function()switch_im(vie) end })
-vim.api.nvim_create_autocmd('InsertEnter', { callback = function()switch_im(vie) end })
-vim.api.nvim_create_autocmd('InsertLeave', { callback = function()switch_im(eng) end })
-vim.api.nvim_create_autocmd('FocusLost', { callback = function()switch_im(vie) end })
-vim.api.nvim_create_autocmd('FocusGained', { callback = function()switch_im(current_kb) end })
+vim.api.nvim_create_autocmd('UILeave', { callback = function() switch_im(vie) end })
+vim.api.nvim_create_autocmd('InsertEnter', { callback = function() switch_im(vie) end })
+vim.api.nvim_create_autocmd('InsertLeave', { callback = function() switch_im(eng) end })
+vim.api.nvim_create_autocmd('CmdlineLeave', { callback = function() switch_im(eng) end })
+vim.api.nvim_create_autocmd('FocusLost', { callback = function() switch_im(vie) end })
+vim.api.nvim_create_autocmd('FocusGained', {
+	callback = function()
+		if vim.api.nvim_get_mode().mode == 'i' then
+			switch_im(vie)
+		else
+			switch_im(eng)
+		end
+	end
+})
 
 --vim.api.nvim_create_autocmd('BufEnter', {
 --	pattern = {'*.tex'},
@@ -127,14 +131,3 @@ require('lualine').setup({
 		lualine_x = {'encoding'},
 	}
 })
-
-if vim.g.neovide then
-	vim.o.guifont = 'Consolas:h11.25'
-	--vim.g.neovide_position_animation_length = 0
-	vim.g.neovide_cursor_animation_length = 0.05
-	vim.g.neovide_cursor_trail_size = 0
-	--vim.g.neovide_cursor_animate_in_insert_mode = true
-	--vim.g.neovide_cursor_animate_command_line = true
-	--vim.g.neovide_scroll_animation_far_lines = 0
-	vim.g.neovide_scroll_animation_length = 0.05
-end
