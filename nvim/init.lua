@@ -124,8 +124,7 @@ vim.api.nvim_create_autocmd('FocusGained', { callback = function()switch_im(curr
 
 require('lualine').setup({
 	sections = {
-		lualine_x = {'location'},
-		lualine_z = {'encoding'}
+		lualine_x = {'encoding'},
 	}
 })
 
