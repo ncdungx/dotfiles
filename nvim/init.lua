@@ -1,12 +1,10 @@
 local Plug = vim.fn['plug#']
 vim.call('plug#begin')
-Plug('nvim-treesitter/nvim-treesitter', { ['branch'] = 'main', ['do'] = ':TSUpdate' })
 Plug('windwp/nvim-autopairs')
 Plug('rebelot/kanagawa.nvim')
 Plug('lervag/vimtex')
 Plug('hrsh7th/nvim-cmp')
 Plug('micangl/cmp-vimtex')
-Plug('hrsh7th/cmp-buffer')
 Plug('nvim-lualine/lualine.nvim')
 vim.call('plug#end')
 
@@ -24,6 +22,9 @@ vim.g.vimtex_view_method = 'sioyek'
 vim.cmd('nnoremap j gj')
 vim.cmd('nnoremap k gk')
 vim.cmd('nnoremap <leader>h :nohl<CR>')
+vim.cmd('nnoremap <leader>e :Ex<CR>')
+vim.cmd('nnoremap <leader>se :Sex<CR>')
+vim.cmd('nnoremap <leader>ve :Vex<CR>')
 
 require('kanagawa').setup({ statementStyle = {bold = true} })
 vim.cmd.colorscheme('kanagawa')
@@ -51,12 +52,9 @@ cmp.setup({
 		['<M-j>'] = cmp.mapping.select_next_item(),
 		['<M-k>'] = cmp.mapping.select_prev_item(),
 		['<CR>'] = cmp.mapping.confirm({select = true}),
-		['<Esc>']= cmp.mapping.abort(),
+		['<M-e>']= cmp.mapping.abort(),
 		['<M-d>'] = cmp.mapping.scroll_docs(5),
 		['<M-u>'] = cmp.mapping.scroll_docs(-5),
-	}),
-	sources = ({
-		{name = 'buffer'},
 	}),
 	formatting = {
 		format = function(_, item)
@@ -74,44 +72,70 @@ cmp.setup({
 cmp.setup.filetype('tex', {
 	sources = {
 		{name = 'vimtex'},
-		{name = 'buffer'},
 	},
 })
 
+local vie = '1033' -- US keyoard, US
+local eng = '2057' -- US keyboard, UK
+local current_kb = eng -- Start at eng
+local function switch_im(kb)
+	vim.fn.jobstart({'im-select.exe', kb}, {
+		on_exit = function()
+			current_kb = kb
+		end
+	})
+end
+
+vim.api.nvim_create_autocmd('UIEnter', { callback = function() switch_im(eng) end })
+vim.api.nvim_create_autocmd('UILeave', { callback = function()switch_im(vie) end })
+vim.api.nvim_create_autocmd('InsertEnter', { callback = function()switch_im(vie) end })
+vim.api.nvim_create_autocmd('InsertLeave', { callback = function()switch_im(eng) end })
+vim.api.nvim_create_autocmd('FocusLost', { callback = function()switch_im(vie) end })
+vim.api.nvim_create_autocmd('FocusGained', { callback = function()switch_im(current_kb) end })
+
+--vim.api.nvim_create_autocmd('BufEnter', {
+--	pattern = {'*.tex'},
+--	callback = function()
+--		local is_tex_cmd = false
+--		local tex_current_kb = 'eng'
+--		vim.api.nvim_create_autocmd('InsertCharPre', {
+--			callback = function()
+--				local char = vim.v.char
+--				if is_tex_cmd == true and not char:match('^[%w%-_]$') then
+--					switch_im(tex_current_kb)
+--					is_tex_cmd = false
+--				end
+--				if char == '\\' then
+--					tex_current_kb = current_kb
+--					switch_im(eng)
+--					is_tex_cmd = true
+--				end
+--			end
+--		})
+--		vim.keymap.set('i', '<CR>', function()
+--			if is_tex_cmd == true then
+--				switch_im(tex_current_kb)
+--				is_tex_cmd = false
+--			end
+--			return '<CR>'
+--		end, {expr = true})
+--	end
+--})
+
 require('lualine').setup({
-	options = {
-		icons_enabled = false,
-	},
 	sections = {
-		lualine_x = {},
-		lualine_y = {},
-		lualine_z = {'location', 'progress'},
+		lualine_x = {'location'},
+		lualine_z = {'encoding'}
 	}
 })
 
--- Workaround, used in paired with EVKey:
--- 1033 is English (US)
--- 8192 is English (World)
-local vie = '1033' 
-local eng = '8192'
-local current_kb = ''
-local function switch_im(kb)
-	return function()
-		vim.fn.jobstart({'im-select.exe', kb}, {
-			on_exit = function()
-				current_kb = kb
-				vim.fn.system('sleep 0.1')
-				vim.o.guicursor = vim.o.guicursor
-			end
-		})
-	end
+if vim.g.neovide then
+	vim.o.guifont = 'Consolas:h11.25'
+	--vim.g.neovide_position_animation_length = 0
+	vim.g.neovide_cursor_animation_length = 0.05
+	vim.g.neovide_cursor_trail_size = 0
+	--vim.g.neovide_cursor_animate_in_insert_mode = true
+	--vim.g.neovide_cursor_animate_command_line = true
+	--vim.g.neovide_scroll_animation_far_lines = 0
+	vim.g.neovide_scroll_animation_length = 0.05
 end
-
-vim.api.nvim_create_autocmd('VimEnter', { callback = switch_im(eng) })
-vim.api.nvim_create_autocmd('VimLeave', { callback = switch_im(vie) })
-vim.api.nvim_create_autocmd('InsertEnter', { callback = switch_im(vie) })
-vim.api.nvim_create_autocmd('InsertLeave', { callback = switch_im(eng) })
-vim.api.nvim_create_autocmd('CmdlineEnter', { callback = switch_im(vie) })
-vim.api.nvim_create_autocmd('CmdlineLeave', { callback = switch_im(eng) })
-vim.api.nvim_create_autocmd('FocusLost', { callback = switch_im(vie) })
-vim.api.nvim_create_autocmd('FocusGained', { callback = switch_im(current_kb) })
