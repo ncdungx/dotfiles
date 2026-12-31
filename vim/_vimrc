@@ -1,0 +1,50 @@
+call plug#begin()
+Plug 'NvimTeX/vimtex'
+call plug#end()
+
+filetype plugin indent on
+syntax enable
+
+set rnu
+set nu
+set ignorecase
+set smartcase
+set linebreak
+set breakindent
+" set guifont=Consolas:h12
+
+let g:mapleader = '<space>'
+let g:maplocalleader = '<space>'
+
+nnoremap j gj
+nnoremap k gk
+vnoremap j gj
+vnoremap k gk
+nnoremap <silent> <leader>h :nohl<CR>
+nnoremap <silent> <C-s> :w<CR>
+inoremap <silent> <C-s> <C-o>:w<CR>
+vnoremap <silent> <C-c> "+y
+inoremap <silent> <C-v> <C-o>"+p
+
+let g:im_vie = '1033' " US-US keyboard
+let g:im_eng = '2057' " US-UK keyboard
+
+function! g:SwitchIm(im) abort
+	let l:job = job_start(['im-select.exe', a:im], {'in_io': 'null', 'out_io': 'null', 'err_io': 'null'})
+	while job_status(l:job) ==# 'run'
+		sleep 1m
+	endwhile
+endfunction
+
+augroup ImSwitch
+	autocmd!
+	autocmd VimEnter * call g:SwitchIm(g:im_eng)
+	autocmd VimLeave * call g:SwitchIm(g:im_vie)
+	autocmd InsertEnter * call g:SwitchIm(g:im_vie)
+	autocmd InsertLeave * call g:SwitchIm(g:im_eng)
+	autocmd CmdlineEnter * call g:SwitchIm(g:im_eng)
+	autocmd CmdlineLeave * call g:SwitchIm(g:im_eng)
+	autocmd FocusLost * call g:SwitchIm(g:im_vie)
+	autocmd FocusGained * call g:SwitchIm(mode() ==# 'i' ? g:im_vie : g:im_eng)
+augroup END
+
