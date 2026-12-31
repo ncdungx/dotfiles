@@ -5,13 +5,12 @@ call plug#end()
 filetype plugin indent on
 syntax enable
 
-set rnu
-set nu
+set relativenumber
+set number
 set ignorecase
 set smartcase
 set linebreak
 set breakindent
-" set guifont=Consolas:h12
 
 let g:mapleader = '<space>'
 let g:maplocalleader = '<space>'
@@ -20,7 +19,6 @@ nnoremap j gj
 nnoremap k gk
 vnoremap j gj
 vnoremap k gk
-nnoremap <silent> <leader>h :nohl<CR>
 nnoremap <silent> <C-s> :w<CR>
 inoremap <silent> <C-s> <C-o>:w<CR>
 vnoremap <silent> <C-c> "+y
@@ -47,4 +45,3 @@ augroup ImSwitch
 	autocmd FocusLost * call g:SwitchIm(g:im_vie)
 	autocmd FocusGained * call g:SwitchIm(mode() ==# 'i' ? g:im_vie : g:im_eng)
 augroup END
-
