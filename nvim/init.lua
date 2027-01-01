@@ -9,9 +9,11 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.linebreak = true
 vim.o.breakindent = true
+vim.o.pumheight = 10
+vim.o.pummaxwidth= 30
 vim.o.complete = 'o,.,w,b,u,t'
 vim.o.completeopt = 'fuzzy,menuone,noselect,popup'
-vim.o.pumheight = 10
+vim.o.autocomplete = true
 
 vim.cmd.colorscheme('kanagawa')
 
@@ -29,10 +31,12 @@ vim.keymap.set({'i'}, '<C-S-v>', '<C-o>"+p')
 im = {
 	vie = '1033',	-- US-US
 	eng = '2057',	-- US-UK
+
 	switch_im = function(im)
 		vim.system({'im-select.exe', im}):wait()
 	end,
 }
+
 vim.api.nvim_create_autocmd('UIEnter', { callback = function() im.switch_im(im.eng) end })
 vim.api.nvim_create_autocmd('InsertEnter', { callback = function() im.switch_im(im.vie) end })
 vim.api.nvim_create_autocmd('InsertLeave', { callback = function() im.switch_im(im.eng) end })
